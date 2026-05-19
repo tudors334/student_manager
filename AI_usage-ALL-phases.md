@@ -177,4 +177,15 @@ the fflush() function, in C it is used to immediately flush out the contents of 
 
 AI Usage Phase 3:
 
+The AI helped me structure the communication protocol between the hub_mon process and the monitor_reports program. Specifically,
+it suggested adding prefixes to the monitor's stdout messages(INFO:, EVENT:, SHUTDOWN:, ERROR:) so that hub_mon could distinguish 
+between different types of messages when reading from the pipe line by line. Without this feature, hub_mon would have no reliable way 
+to know when the monitor had shut down versus just printed a regular message.
 
+The AI also pointed out a subtle but important detail regarding the use of _exit() instead of exit() in child processes after fork(). 
+When a child process calls exit(), it flushes stdio buffers and runs atexit handlers which can cause unexpected behavior since those 
+buffers are shared with the parent after forking. Using _exit() skips all of that and terminates the child cleanly. This is something 
+I would not have caught on my own without weeks of reading function documentations and also lots of testing.
+
+Overall in Phase 3 the AI was more useful as a reviewer than as a code generator, most of the logic for pipes, dup2 and exec I wrote 
+manually, but having the AI look over the structure helped catch special cases before many failed tests.
