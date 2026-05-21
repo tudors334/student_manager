@@ -27,7 +27,7 @@ typedef struct {
     float    latitude;
     float    longitude;
     char     category[CAT_LEN];
-    uint32_t severity;      //1=minor, 2=moderat, 3=critical
+    uint32_t severity; //1=minor, 2=moderat, 3=critical
     time_t   timestamp;
     char     description[DESC_LEN];
 } __attribute__((packed)) Report;
@@ -37,12 +37,12 @@ static char  g_role[20];
 static char  g_user[20];
 static char  g_op[24];
 static char  g_district[64];
-static char  g_extra[20];       /* report_id sau threshold */
+static char  g_extra[20]; //report_id sau threshold
 static int   g_value;
 static char  g_conds[10][64];
 static int   g_nconds;
 
-/* permisiuninile binare */
+//permisiuninile binare
 static void mode_to_str(mode_t m, char out[10])
 {
     out[0] = (m & S_IRUSR) ? 'r' : '-';
@@ -61,7 +61,6 @@ static void mode_to_str(mode_t m, char out[10])
  Acces Role-based  (manager = owner bits, inspector = group bits).
  Returneaza 0 daca are voie, -1 daca nu.
  */
-
 static void notify_monitor(uint32_t report_id)
 {
     char logpath[256];
@@ -71,7 +70,7 @@ static void notify_monitor(uint32_t report_id)
     time_t now = time(NULL);
     strftime(ts, sizeof(ts), "%Y-%m-%d %H:%M:%S", localtime(&now));
 
-    /* helper: scrie mesaj in log */
+    //helper: scrie mesaj in log
     #define LOG_MSG(fmt, ...) do { \
     int _lfd = open(logpath, O_WRONLY|O_CREAT|O_APPEND, 0644); \
     if (_lfd >= 0) { \
@@ -209,14 +208,14 @@ static void check_symlink(void)
     snprintf(target, sizeof(target), "%s/%s", g_district, REPORTS_FILE);
 
     struct stat lst;
-    /* lstat() verifica link-ul insusi, nu urmareste catre tinta */
+    //lstat() verifica link-ul insusi, nu urmareste catre tinta
     if (lstat(link, &lst) != 0)
-        return; /* link-ul nu exista inca, nimic de verificat */
+        return; //link-ul nu exista inca, nimic de verificat
 
     if (!S_ISLNK(lst.st_mode))
-        return; /* nu e symlink */
+        return; //nu e symlink
 
-    /* stat() urmareste link-ul catre tinta – daca esueaza, e dangling */
+    //stat() urmareste link-ul catre tinta, iar daca esueaza, e dangling
     struct stat st;
     if (stat(link, &st) < 0)
         fprintf(stderr, "WARNING: symlink '%s' -> '%s' is dangling (target does not exist)\n",
@@ -229,7 +228,7 @@ static void update_symlink(void)
     snprintf(link,   sizeof(link),   "active_reports-%s", g_district);
     snprintf(target, sizeof(target), "%s/%s", g_district, REPORTS_FILE);
 
-    /* lstat() pentru a verifica link-ul in sine, nu tinta lui */
+    //lstat() pentru a verifica link-ul in sine, nu tinta lui
     struct stat lst;
     if (lstat(link, &lst) == 0) unlink(link);
     if (symlink(target, link) < 0) perror("symlink");
@@ -264,8 +263,10 @@ static void cmd_add(void)
     r.timestamp = time(NULL);
     strncpy(r.inspector, g_user, NAME_LEN - 1);
 
-    printf("Latitude  : "); fflush(stdout); scanf("%f",  &r.latitude);
-    printf("Longitude : "); fflush(stdout); scanf("%f",  &r.longitude);
+    printf("Latitude  : "); fflush(stdout);
+    scanf("%f",  &r.latitude);
+    printf("Longitude : "); fflush(stdout);
+    scanf("%f",  &r.longitude);
     getchar();
     printf("Category (road/lighting/flooding/other): "); fflush(stdout);
     fgets(r.category, CAT_LEN, stdin);
@@ -297,7 +298,7 @@ static void cmd_add(void)
 
 static void cmd_list(void)
 {
-    /* Raporteaza dangling symlink inainte de orice altceva */
+    //Raporteaza dangling symlink inainte de orice altceva
     check_symlink();
 
     char path[256];
@@ -511,7 +512,7 @@ int parse_condition(const char *input, char *field, char *op, char *value) {
 }
 
 int match_condition(Report *r, const char *field, const char *op, const char *value) {
-    /* ── Numeric fields ── */
+    //Numeric fields
     if (strcmp(field, "severity") == 0 || strcmp(field, "timestamp") == 0) {
         long rv = (strcmp(field, "severity") == 0) ? (long)r->severity : (long)r->timestamp;
         long lv = atol(value);
@@ -530,7 +531,7 @@ int match_condition(Report *r, const char *field, const char *op, const char *va
                 return rv >= lv;
     }
 
-    /* ── String fields ── */
+    //String fields
     if (strcmp(field, "category") == 0 || strcmp(field, "inspector") == 0) {
         const char *rv = (strcmp(field, "category") == 0) ? r->category : r->inspector;
         int cmp = strcmp(rv, value);
@@ -539,7 +540,7 @@ int match_condition(Report *r, const char *field, const char *op, const char *va
                 return cmp == 0;
         if (strcmp(op, "!=") == 0)
                 return cmp != 0;
-        /* <, <=, >, >= on strings: not supported – treat as no match */
+        //<, <=, >, >= on strings: not supported – treat as no match
     }
 
     return 0;
@@ -568,16 +569,16 @@ static void cmd_filter(void)
                 fprintf(stderr, "Bad condition: %s\n", g_conds[i]);
                 match = 0;
             } else {
-                /* field: de la inceput pana la primul ':' */
+                //field: de la inceput pana la primul ':'
                 strncpy(field, g_conds[i], p1 - g_conds[i]);
                 field[p1 - g_conds[i]] = '\0';
 
-                /* op: de la 1 la 2 caractere intre cele doua ':' */
+                //op: de la 1 la 2 caractere intre cele doua ':'
                 int op_len = (int)(p2 - p1 - 1);
                 strncpy(op, p1 + 1, op_len);
                 op[op_len] = '\0';
 
-                /* value: tot ce urmeaza dupa al doilea ':' */
+                //value: tot ce urmeaza dupa al doilea ':'
                 strncpy(value, p2 + 1, 63);
                 value[63] = '\0';
 
@@ -597,7 +598,7 @@ static void cmd_filter(void)
     log_action("filter");
 }
 
-///Phase 2 implementation
+//Adaugat pentru Phase 2
 static void cmd_remove_district(void)
 {
     if (strcmp(g_role, "manager") != 0)
@@ -623,8 +624,7 @@ static void cmd_remove_district(void)
         return;
     }
 
-    //security measures
-
+    //masuri de securitate
     printf("Removing %s district...\n", g_district);
 
     pid_t pid = fork();
@@ -636,7 +636,7 @@ static void cmd_remove_district(void)
     if (pid == 0) {
         char *args[] = {"rm", "-r", g_district, NULL};
         execvp("rm", args);
-        //if it doesnt succesfully execute the command
+        //daca nu executa corect
         perror("execvp");
         exit(1);
     }
@@ -653,7 +653,7 @@ static void cmd_remove_district(void)
         return;
     }
 
-    //remove of link
+    //stergerea link-ului
     char link[256];
     snprintf(link, sizeof(link), "active_reports-%s", g_district);
 
@@ -667,7 +667,7 @@ static void cmd_remove_district(void)
 
     printf("District %s removed succesfully\n", g_district);
 }
-//end of Phase 2 implementation
+//sfarsit adaugare pentru Phase 2
 
 //Argument parsing
 static void usage(void)
