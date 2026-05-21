@@ -28,7 +28,7 @@ typedef struct {
     char     name[NAME_LEN];
     uint32_t total_severity;
     uint32_t report_count;
-} InspectorScore;
+}InspectorScore;
 
 int main(int argc, char *argv[])
 {
