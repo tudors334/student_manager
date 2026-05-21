@@ -18,7 +18,7 @@
 //PID-ul procesului hub_mon, pastrat de city_hub pentru cleanup
 static pid_t g_hubmon_pid = -1;
 
-//Citire linie completa din fd (terminata cu '\n' sau EOF), apoi returneaza numarul de bytes cititi(0=EOF, -1=eroare)
+//Citire linie completa din fd (terminata cu '\n' sau EOF), apoi returneaza numarul de bytes cititi(0=EOF,-1=eroare)
 static int read_line(int fd, char *buf, int maxlen)
 {
     int total = 0;
@@ -38,7 +38,7 @@ static int read_line(int fd, char *buf, int maxlen)
     return total;
 }
 
-//Decodifica prefixul unui mesaj de la monitor si il afiseaza, apoi eturneaza 1 daca monitorul s-a oprit(SHUTDOWN/ERROR)
+//Decodifica prefixul unui mesaj de la monitor si il afiseaza, apoi returneaza 1 daca monitorul s-a oprit(SHUTDOWN/ERROR)
 static int display_monitor_line(const char *line)
 {
     //Elimina newline de la sfarsit pentru afisare
@@ -72,7 +72,7 @@ static int display_monitor_line(const char *line)
     }
     else
     {
-        //Mesaj fara prefix cunoscut, afiseaza asa cum e
+        //Mesaj fara prefix cunoscut, afiseaza as-is
         printf("[MONITOR] %s\n", buf);
         return 0;
     }
@@ -102,7 +102,7 @@ static void run_hub_mon(void)
     {
         //COPIL=monitor_reports, apoi redirecteaza stdout -> capatul de scriere al pipe-ului
 
-        close(pipefd[0]); //fara citire
+        close(pipefd[0]);                  //fara citire
         if (dup2(pipefd[1], STDOUT_FILENO) < 0)
         {
             perror("dup2 monitor stdout");
@@ -141,10 +141,10 @@ static void run_hub_mon(void)
     int status;
     waitpid(mon_pid, &status, 0);
 
-    _exit(0); //hub_mon si-a terminat treaba
+    _exit(0);   //hub_mon si-a terminat treaba
 }
 
-//cmd_start_monitor – apelat din bucla interactiva a city_hub
+//cmd_start_monitor, apelat din bucla interactiva a city_hub
 static void cmd_start_monitor(void)
 {
     //Daca hub_mon deja ruleaza, nu se mai porneste iar
@@ -259,7 +259,7 @@ static void cmd_calculate_scores(char districts[][128], int n_districts)
             }
             else if (strncmp(line, "INSPECTOR:", 10) == 0)
             {
-                //Format afisare: INSPECTOR:<name> SCORE:<n> REPORTS:<n>
+                //Format: INSPECTOR:<name> SCORE:<n> REPORTS:<n>
                 char name[64] = {0};
                 unsigned int score = 0, reports = 0;
                 sscanf(line + 10, "%63s SCORE:%u REPORTS:%u", name, &score, &reports);
@@ -275,7 +275,7 @@ static void cmd_calculate_scores(char districts[][128], int n_districts)
             }
             else if (strncmp(line, "END:", 4) == 0)
             {
-                //Linie de terminare, nu o afisam explicit
+                //Linie de terminare – nu o afisam explicit
             }
             else
             {
