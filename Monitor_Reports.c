@@ -39,12 +39,8 @@ static void print_ts(void)
 
 int main(void)
 {
-    /*
-      Phase 3: verifica daca un alt monitor ruleaza deja.
-      Citim .monitor_pid si testam cu kill(pid, 0).
-      Daca procesul exista, trimitem ERROR: pe stdout (citit de hub_mon
-      prin pipe) si iesim imediat.
-     */
+    /*Phase 3: verifica daca un alt monitor ruleaza deja. Citim .monitor_pid si testam cu kill(pid, 0).
+      Daca procesul exista, trimitem ERROR: pe stdout (citit de hub_mon prin pipe) si iesim imediat*/
     int existing_fd = open(MONITOR_PID, O_RDONLY);
     if (existing_fd >= 0)
     {
@@ -61,7 +57,7 @@ int main(void)
             fflush(stdout);
             return 1;
         }
-        //PID invalid sau proces mort, atunci .monitor_pid e stale, continuam
+        //PID invalid sau proces mort rezulta ca .monitor_pid e stale, continuam
     }
 
     pid_t my_pid = getpid();
@@ -81,7 +77,8 @@ int main(void)
     //Phase 3: prefix INFO: pentru hub_mon
     printf("INFO:");
     print_ts();
-    printf("monitor_reports started (PID %d). Watching for new reports...\n",(int)my_pid);
+    printf("monitor_reports started (PID %d). Watching for new reports...\n",
+           (int)my_pid);
     fflush(stdout);
 
     //Instaleaza handlere cu sigaction()
@@ -99,7 +96,7 @@ int main(void)
     memset(&sa_int, 0, sizeof(sa_int));
     sa_int.sa_handler = handler_sigint;
     sigemptyset(&sa_int.sa_mask);
-    sa_int.sa_flags = 0;   //Fara SA_RESTART, pause() sa se intoarca
+    sa_int.sa_flags = 0;   //Fara SA_RESTART foloseste pause() sa se intoarca
     if (sigaction(SIGINT, &sa_int, NULL) < 0)
     {
         perror("sigaction SIGINT"); unlink(MONITOR_PID); return 1;
